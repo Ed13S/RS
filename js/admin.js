@@ -3,7 +3,7 @@
   'use strict';
   const M = window.MQ, CFG = window.MQ_CONFIG || {}, C = M.Course, esc = M.esc, APP = document.getElementById('app');
   const DPW = Math.max(1, CFG.DAYS_PER_WEEK || 1);
-  const label = i => DPW > 1 ? `Week ${Math.floor(i / DPW) + 1} · Day ${i % DPW + 1}` : `Week ${i + 1}`;
+  const label = i => i >= 30 ? `Level Up ${i - 29}` : DPW > 1 ? `Week ${Math.floor(i / DPW) + 1} · Day ${i % DPW + 1}` : `Week ${i + 1}`;
   const db = (CFG.FIREBASE_DB_URL || '').replace(/\/+$/, '');
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const fmtT = t => new Date(t).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit' });

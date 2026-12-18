@@ -15,7 +15,8 @@
   };
 
   /* base difficulty level per module (2 ≈ Year 2 … 5 ≈ Year 5 … 8 ≈ Year 8) */
-  const LEVELS = [2.3, 2.6, 2.9, 3.2, 3.5, 3.8, 4.0, 4.2, 4.4, 4.6, 4.8, 5.0, 5.1, 5.3, 5.5, 5.7, 5.9, 6.0, 6.1, 6.2, 6.3, 6.5, 6.7, 7.0, 7.2, 7.4, 7.6, 7.8, 8.1, 8.5];
+  const LEVELS = [2.3, 2.6, 2.9, 3.2, 3.5, 3.8, 4.0, 4.2, 4.4, 4.6, 4.8, 5.0, 5.1, 5.3, 5.5, 5.7, 5.9, 6.0, 6.1, 6.2, 6.3, 6.5, 6.7, 7.0, 7.2, 7.4, 7.6, 7.8, 8.1, 8.5,
+    /* Level Up */ 5.0, 5.5, 5.9, 6.1, 6.3, 6.4, 6.8, 7.2, 7.6, 8.0, 8.3, 8.5];
 
   const PLAN = [
     ['Number Safari', ['wordmulti', 'place', 'geometry']],
@@ -25,29 +26,42 @@
     ['Pattern Jungle', ['multi', 'fracpic', 'pattern']],
     ['Lucky Dip Lagoon', ['division', 'geometry', 'prob']],
     ['Slice & Share Café', ['wordmulti', 'fracop', 'volume']],
-    ['Place Value Peaks', ['place', 'decimals', 'missing']],
+    ['Place Value Peaks', ['place', 'decimals', 'area']],
     ['Square Number Castle', ['multi', 'stats', 'roots']],
-    ['Short Division Station', ['division', 'round', 'clock']],
+    ['Short Division Station', ['division', 'fracop', 'clock']],
     ['Decimal Docks', ['wordmulti', 'decimals', 'geometry']],
     ['Fraction Forest', ['fracop', 'factors', 'prob']],
-    ['Big Multiplication Mountain', ['multi', 'bodmas', 'fdp']],
-    ['Graph Galaxy', ['stats', 'linegraph', 'pattern']],
-    ['Roots & Order Ruins', ['roots', 'bodmas', 'conv']],
+    ['Big Multiplication Mountain', ['multi', 'area', 'fdp']],
+    ['Graph Galaxy', ['stats', 'volume', 'pattern']],
+    ['Roots & Order Ruins', ['roots', 'bodmas', 'decimals']],
     ['Mixed-Up Fractions', ['division', 'fracop', 'coords']],
-    ['Power Up!', ['subst', 'indices', 'measure']],
-    ['Percent Planet', ['fdp', 'speed', 'ratio']],
+    ['Power Up!', ['wordmulti', 'indices', 'measure']],
+    ['Percent Planet', ['fdp', 'geometry', 'ratio']],
     ['Below Zero', ['area', 'factors', 'neg']],
     ['Cube City', ['volume', 'stats', 'fracop']],
-    ['Root Canyon', ['roots', 'venn', 'decimals']],
-    ['Index Law Academy', ['indices', 'bodmas', 'expand']],
+    ['Root Canyon', ['roots', 'prob', 'decimals']],
+    ['Index Law Academy', ['indices', 'bodmas', 'wordmulti']],
     ['Ratio Rapids', ['ratio', 'area', 'algebra']],
     ['Angle Arena', ['fracop', 'geometry', 'neg']],
-    ['Equation Express', ['linegraph', 'algebra', 'stats']],
+    ['Equation Express', ['indices', 'algebra', 'stats']],
     ['Prism Palace', ['volume', 'fdp', 'roots']],
-    ['Chance & Circles', ['prob', 'area', 'venn']],
+    ['Chance & Circles', ['prob', 'area', 'ratio']],
     ['Index Detectives', ['indices', 'factors', 'missing']],
     ['Pythagoras Pyramid', ['pythag', 'bodmas', 'neg']],
-    ['Boss Level: The Final Challenge!', ['pythag', 'expand', 'algebra']]
+    ['Boss Level: The Final Challenge!', ['pythag', 'volume', 'algebra']],
+    /* ---- LEVEL UP section (modules 31+): shown below a divider on the map ---- */
+    ['Rounding Rally', ['round', 'bodmas', 'missing']],
+    ['Algebra Alphabet', ['conv', 'bodmas', 'missing']],
+    ['Swap-It Station', ['subst', 'conv', 'speed']],
+    ['Graph Lab', ['linegraph', 'subst', 'round']],
+    ['Venn Valley', ['venn', 'prob', 'stats']],
+    ['Speed Circuit', ['speed', 'round', 'bodmas']],
+    ['Bracket Breakers', ['expand', 'subst', 'conv']],
+    ['Intercept Island', ['linegraph', 'expand', 'venn']],
+    ['Chance Challenge', ['venn', 'prob', 'speed']],
+    ['Expand Everest', ['expand', 'linegraph', 'subst']],
+    ['Algebra Arena', ['expand', 'linegraph', 'conv']],
+    ['Level Up Boss: The Grand Finale!', ['expand', 'venn', 'linegraph']]
   ];
 
   /* ---------- Lessons: arrays of [maxLevel, html] ---------- */
@@ -264,5 +278,5 @@
   const rd2 = x => Math.round(x * 100) / 100;
   const yearOf = L => L < 2.5 ? 'Year 2' : L < 3.5 ? 'Year 3' : L < 4.5 ? 'Year 4' : L < 5.5 ? 'Year 5' : L < 6.7 ? 'Year 6' : L < 7.5 ? 'Year 7' : 'Year 8';
 
-  g.MQ.Course = { TOPIC_HINT, TOPICS, LEVELS, PLAN, LESSONS, buildModule, lessonFor, yearOf, count: PLAN.length };
+  g.MQ.Course = { CORE: 30, TOPIC_HINT, TOPICS, LEVELS, PLAN, LESSONS, buildModule, lessonFor, yearOf, count: PLAN.length };
 })(typeof window !== 'undefined' ? window : globalThis);

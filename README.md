@@ -1,6 +1,6 @@
 # MathQuest
 
-A 30-module maths catch-up course for students, with about 900 questions. Each module you finish reveals more of a hidden picture, "Professor Pip" gives clues when you are stuck, and there is a daily joke or riddle.
+A maths catch-up course for students: 30 core missions plus a 12-mission Level Up Zone, with about 1,260 questions. Each module you finish reveals more of a hidden picture, "Professor Pip" gives clues when you are stuck, and there is a daily joke or riddle.
 
 **Open it here:** <https://ed13s.github.io/RS/>
 
@@ -11,6 +11,9 @@ A 30-module maths catch-up course for students, with about 900 questions. Each m
 - After every answer you get a step-by-step animated explanation showing exactly how it works.
 - Each finished module uncovers part of the picture.
 - You get one new joke or riddle each day, plus one with every module.
+
+## Level Up Zone
+Below the 30 core weeks on the map is the **Level Up Zone**, with extra missions on algebra, graphs, brackets, Venn diagrams, rounding and speed. It opens after Week 30.
 
 ## What you will practise
 Number, fractions, decimals and percentages, BODMAS (order of operations), missing numbers, rounding and estimating, algebra rules and conventions, substitution, expanding brackets, straight-line graphs and intercepts, Venn diagrams and chance, speed, geometry, measurement, data and more, from Year 2 right up to Year 9.

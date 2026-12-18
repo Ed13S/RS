@@ -13,14 +13,14 @@
   let adminMode = !!LS.get('mq_admin', false);
   const SK = () => adminMode ? 'mq_state_admin' : 'mq_state_v2', NK = () => adminMode ? 'mq_name_admin' : 'mq_name';
   let st = { name: '', mods: {} }, mod = null, mi = -1, mst = null, curN = 0, curSince = 0, streak = 0, saveT = 0, muted = LS.get('mq_muted', false);
-  const label = i => DPW > 1 ? `Week ${Math.floor(i / DPW) + 1} · Day ${i % DPW + 1}` : `Week ${i + 1}`;
+  const label = i => i >= 30 ? `Level Up ${i - 29}` : DPW > 1 ? `Week ${Math.floor(i / DPW) + 1} · Day ${i % DPW + 1}` : `Week ${i + 1}`;
   const stars = s => s >= 27 ? 3 : s >= 21 ? 2 : 1;
   const mm = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const mins = ms => { const s = Math.round(ms / 1000); return s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s'; };
   const okCount = m => m ? Object.values(m.q || {}).filter(x => x.ok).length : 0;
   const resolved = m => m ? Object.values(m.q || {}).filter(x => x.ok || x.rev).length : 0;
   let ctl = {}, ctlSig = '';
-  const unlocked = i => { if (adminMode) return true; const a = ctl.access && ctl.access[i]; if (a === 'open') return true; if (a === 'lock') return false; return !!ctl.all || CFG.UNLOCK_ALL || i === 0 || !!(st.mods[i - 1] && st.mods[i - 1].done); };
+  const unlocked = i => { if (adminMode) return true; const a = ctl.access && ctl.access[i]; if (a === 'open') return true; if (a === 'lock') return false; return !!ctl.all || CFG.UNLOCK_ALL || i === 0 || (i === 30 && !!CFG.LEVELUP_OPEN) || !!(st.mods[i - 1] && st.mods[i - 1].done); };
   const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
   function ding(ok) {
     if (muted) return; try { const ctx = ding.c || (ding.c = new (window.AudioContext || window.webkitAudioContext)()), o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type = 'sine'; const t0 = ctx.currentTime; (ok ? [660, 880, 1100] : [220]).forEach((f, i) => o.frequency.setValueAtTime(f, t0 + i * .09)); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.15, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + (ok ? .34 : .2)); o.start(t0); o.stop(t0 + .4); } catch (e) { }
@@ -125,6 +125,7 @@
     ${adminMode ? '<div class="card" style="background:#fff9e6;border-color:#ffe29a"><b>👑 Admin mode</b> – everything is unlocked and nothing you do here is tracked or alerted. <button class="small" id="adash">Open dashboard</button> <button class="small ghost" id="alogout">Log out of admin</button></div>' : ''}
     <div class="grid">`;
     for (let i = 0; i < NMOD; i++) {
+      if (i === 30) h += `<div class="lvdiv"><span>🚀 LEVEL UP ZONE</span><small>Extra missions: algebra, graphs, brackets, Venn diagrams and more!</small></div>`;
       const m = st.mods[i], ul = unlocked(i), isDone = m && m.done, ok = okCount(m), P = C.PLAN[i], em = P[1].map(k => C.TOPICS[k][1]).join(' ');
       h += `<div class="mod ${isDone ? 'done' : ''} ${ul ? '' : 'locked'}" data-i="${i}" data-text="${esc((label(i) + ' ' + P[0] + ' ' + P[1].map(k => C.TOPICS[k][0]).join(' ')).toLowerCase())}">
         <div class="wk">${label(i)}</div><h3>${esc(P[0])}</h3><div class="emojis">${em}</div>

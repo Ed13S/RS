@@ -31,5 +31,6 @@ CLUES_PER_DAY: 10,
    
   // ---- Course layout ----
   DAYS_PER_WEEK: 1,                // 1 = "Week 1, Week 2 ..."; 5 = "Week 1 Day 1 ... Day 5"
+  LEVELUP_OPEN: false,             // true = the Level Up Zone (after Week 30) is open from the start
   UNLOCK_ALL: false                // true = every module open from the start (handy for testing)
 };

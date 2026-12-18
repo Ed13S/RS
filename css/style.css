@@ -160,3 +160,6 @@ button.small{padding:7px 12px;font-size:14px;border-radius:11px}
 .fun-card .once{font-size:13px;color:#7a5b00;margin-top:6px}
 /* algebra keys on the touch keypad */
 .kpad .ax{display:none;font-size:20px}.kpad.alg .ax{display:block}
+
+.lvdiv{grid-column:1/-1;margin:14px 0 2px;padding:14px 18px;border-radius:20px;background:linear-gradient(120deg,#6c5ce7,#ff6b9d);color:#fff;text-align:center;box-shadow:0 5px 0 #4b3fb8}
+.lvdiv span{display:block;font:800 clamp(20px,4vw,28px) "Baloo 2",system-ui,sans-serif}.lvdiv small{font-weight:700;opacity:.95}
