@@ -9,7 +9,9 @@
     ratio: ['Ratio & rates', '⚖️'], algebra: ['Algebra', '🕵️'], bodmas: ['Order of operations', '🎯'], factors: ['Factors & multiples', '🧱'], neg: ['Negative numbers', '🌡️'],
     roots: ['Squares & roots', '🟦'], indices: ['Powers & index laws', '🚀'], measure: ['Measurement', '📏'], clock: ['Time', '⏰'], geometry: ['Shapes & angles', '📐'],
     pythag: ['Pythagoras', '🔺'], coords: ['Coordinates', '🗺️'], stats: ['Data & statistics', '📊'], prob: ['Chance & probability', '🎲'], area: ['Area & perimeter', '🟩'],
-    volume: ['Volume & capacity', '🧊'], missing: ['Missing numbers', '❓']
+    volume: ['Volume & capacity', '🧊'], missing: ['Missing numbers', '❓'],
+    conv: ['Algebra conventions', '🔤'], subst: ['Substitution', '🔁'], expand: ['Expanding brackets', '🧮'], linegraph: ['Graphs & intercepts', '📈'], venn: ['Venn diagrams & chance', '⭕'],
+    round: ['Rounding & estimating', '🎯'], speed: ['Speed, distance & time', '🏎️']
   };
 
   /* base difficulty level per module (2 ≈ Year 2 … 5 ≈ Year 5 … 8 ≈ Year 8) */
@@ -23,29 +25,29 @@
     ['Pattern Jungle', ['multi', 'fracpic', 'pattern']],
     ['Lucky Dip Lagoon', ['division', 'geometry', 'prob']],
     ['Slice & Share Café', ['wordmulti', 'fracop', 'volume']],
-    ['Place Value Peaks', ['place', 'decimals', 'area']],
+    ['Place Value Peaks', ['place', 'decimals', 'missing']],
     ['Square Number Castle', ['multi', 'stats', 'roots']],
-    ['Short Division Station', ['division', 'fracop', 'clock']],
+    ['Short Division Station', ['division', 'round', 'clock']],
     ['Decimal Docks', ['wordmulti', 'decimals', 'geometry']],
     ['Fraction Forest', ['fracop', 'factors', 'prob']],
-    ['Big Multiplication Mountain', ['multi', 'area', 'fdp']],
-    ['Graph Galaxy', ['stats', 'volume', 'pattern']],
-    ['Roots & Order Ruins', ['roots', 'bodmas', 'decimals']],
+    ['Big Multiplication Mountain', ['multi', 'bodmas', 'fdp']],
+    ['Graph Galaxy', ['stats', 'linegraph', 'pattern']],
+    ['Roots & Order Ruins', ['roots', 'bodmas', 'conv']],
     ['Mixed-Up Fractions', ['division', 'fracop', 'coords']],
-    ['Power Up!', ['wordmulti', 'indices', 'measure']],
-    ['Percent Planet', ['fdp', 'geometry', 'ratio']],
+    ['Power Up!', ['subst', 'indices', 'measure']],
+    ['Percent Planet', ['fdp', 'speed', 'ratio']],
     ['Below Zero', ['area', 'factors', 'neg']],
     ['Cube City', ['volume', 'stats', 'fracop']],
-    ['Root Canyon', ['roots', 'prob', 'decimals']],
-    ['Index Law Academy', ['indices', 'bodmas', 'wordmulti']],
+    ['Root Canyon', ['roots', 'venn', 'decimals']],
+    ['Index Law Academy', ['indices', 'bodmas', 'expand']],
     ['Ratio Rapids', ['ratio', 'area', 'algebra']],
     ['Angle Arena', ['fracop', 'geometry', 'neg']],
-    ['Equation Express', ['indices', 'algebra', 'stats']],
+    ['Equation Express', ['linegraph', 'algebra', 'stats']],
     ['Prism Palace', ['volume', 'fdp', 'roots']],
-    ['Chance & Circles', ['prob', 'area', 'ratio']],
+    ['Chance & Circles', ['prob', 'area', 'venn']],
     ['Index Detectives', ['indices', 'factors', 'missing']],
     ['Pythagoras Pyramid', ['pythag', 'bodmas', 'neg']],
-    ['Boss Level: The Final Challenge!', ['pythag', 'volume', 'algebra']]
+    ['Boss Level: The Final Challenge!', ['pythag', 'expand', 'algebra']]
   ];
 
   /* ---------- Lessons: arrays of [maxLevel, html] ---------- */
@@ -178,6 +180,63 @@
     ]
   };
 
+
+  /* ---------- New lessons (each ends with a short animated demo; press Play) ---------- */
+  const D = (steps, title) => M.Anim.demo(steps, title);
+  const eqv = h => `<div class="eqbig a-fade">${h}</div>`;
+  const dm = (c, v) => ({ c, v: v || '' });
+  const gx = o => M.graphSVG(Object.assign({ xmin: -1, xmax: 5, ymin: -2, ymax: 8, desc: 'line graph demo' }, o));
+  const venD = (hl) => M.vennSVG({ a: ['5'], ab: ['3'], b: ['4'], out: ['2'] }, 'A', 'B', hl, '14 in total');
+  Object.assign(LESSONS, {
+    conv: [[9, `<p>In algebra a <b>letter stands for a mystery number</b>, and we write things the short way:</p>
+      <ul><li><b>3n</b> means <b>3 × n</b> – a number and a letter touching means <i>multiply</i>.</li><li><b>n × n</b> is written <b>n²</b>. <b>n ÷ 4</b> is written <b>n/4</b>.</li><li>In <b>4x + 7</b>: <b>4</b> is the <b>coefficient</b> (the number on the letter), <b>7</b> is the <b>constant</b> (no letter), and there are 2 <b>terms</b>.</li><li><b>Like terms</b> have exactly the same letters: 3a + 2a = <b>5a</b>. But 3a + 2b cannot be joined.</li></ul>
+      ${ex('Simplify 4x + 3y + 2x − y: x terms 4x + 2x = 6x; y terms 3y − y = 2y. Answer <b>6x + 2y</b>.')}
+      ${D([dm('<b>3a</b> means 3 lots of a', M.Anim.boxes(3, 'a', '#ffe9a8')), dm('<b>2a</b> means 2 lots of a', M.Anim.boxes(2, 'a', '#d6e4ff')), dm('Put them together: 3a + 2a = <b>5a</b> – five lots of a', M.Anim.boxes(5, 'a', '#c8f0d8')), dm('But <b>3a + 2b</b> are different things (a and b), so they cannot be joined into one term.', eqv('3a + 2b'))], '🎬 Watch: adding like terms')}`]],
+    subst: [[9, `<p><b>Substitution</b> means <b>swap the letter for its number</b>, then work it out with BODMAS.</p>
+      <ul><li>Remember <b>3a</b> means 3 × a, so swap a for 5 and write <b>3 × 5</b>.</li><li>Put <b>negative numbers in brackets</b>: x = −2 in 5 − 3x becomes 5 − 3 × (−2).</li><li>Powers before multiplying: 2x² when x = 3 is 2 × 3² = 2 × 9 = 18.</li></ul>
+      ${ex('Find 3a + 4 when a = 5: 3 × 5 + 4 = 15 + 4 = <b>19</b>.')}
+      ${D([dm('We want the value of <b>3a + 4</b> when <b>a = 5</b>', eqv('3a + 4')), dm('Swap the letter a for 5. Remember 3a means 3 × a', eqv('3 × <b class="sw">5</b> + 4')), dm('BODMAS: multiply first, 3 × 5 = 15', eqv('<b class="sw">15</b> + 4')), dm('Now add: 15 + 4 = <b>19</b>', eqv('19'))], '🎬 Watch: substituting')}`]],
+    expand: [[9, `<p><b>Expanding</b> means removing the brackets by multiplying <b>every term inside</b> by what is outside.</p>
+      <p>Picture <b>3(x + 4)</b> as a rectangle 3 high and (x + 4) wide. Cut it into two parts: 3 × x = <b>3x</b> and 3 × 4 = <b>12</b>. So 3(x + 4) = <b>3x + 12</b>.</p>
+      <ul><li>Watch the signs: −2(x − 5) = −2x <b>+ 10</b> (negative × negative = positive).</li><li>x × x = x².</li><li>Two brackets: (x + 2)(x + 3) makes 4 little areas: x², 3x, 2x and 6 → x² + 5x + 6.</li></ul>
+      ${D([dm('Draw 3(x + 4) as a rectangle: 3 high, (x + 4) wide', M.areaGrid([{ l: 3, h: 70 }], [{ l: 'x', w: 130 }, { l: 4, w: 80 }], [['3x', '12']], 0)), dm('The first part has area 3 × x = <b>3x</b>', M.areaGrid([{ l: 3, h: 70 }], [{ l: 'x', w: 130 }, { l: 4, w: 80 }], [['3x', '12']], 1)), dm('The second part has area 3 × 4 = <b>12</b>', M.areaGrid([{ l: 3, h: 70 }], [{ l: 'x', w: 130 }, { l: 4, w: 80 }], [['3x', '12']], 2)), dm('Add the parts: 3(x + 4) = <b>3x + 12</b>')], '🎬 Watch: the box method')}`]],
+    linegraph: [[9, `<p>A <b>straight-line graph</b> follows a rule like <b>y = 2x + 1</b>. Put in an x, get a y, and that is a point (x, y) on the line.</p>
+      <ul><li>The <b>y-intercept</b> is where the line crosses the up-down (y) axis. There x = 0, so just put 0 in for x.</li><li>The <b>x-intercept</b> is where it crosses the across (x) axis. There y = 0, so put 0 in for y and solve.</li><li>The <b>gradient</b> (steepness) = rise ÷ run. In y = 2x + 1 the gradient is 2 and the y-intercept is 1.</li></ul>
+      ${ex('y = 2x − 6. y-intercept: x = 0 gives y = −6. x-intercept: y = 0 gives 0 = 2x − 6, so x = <b>3</b>.')}
+      ${D([dm('The rule is <b>y = 2x + 1</b>. Make a table: x = 0 gives y = 1; x = 1 gives y = 3; x = 2 gives y = 5', gx({ stage: 1, pts: [[0, 1, '#ff6b9d', '(0, 1)'], [1, 3, '#ff6b9d', '(1, 3)'], [2, 5, '#ff6b9d', '(2, 5)']] })), dm('Join the points with a straight line', gx({ stage: 2, m: 2, c: 1, pts: [[0, 1], [1, 3], [2, 5]] })), dm('It crosses the y-axis where x = 0: the <b>y-intercept</b> is 1', gx({ stage: 3, m: 2, c: 1, hiY: true })), dm('It crosses the x-axis where y = 0: 0 = 2x + 1, so x = −½. That is the <b>x-intercept</b>', gx({ stage: 3, m: 2, c: 1, hiY: true, hiX: true }))], '🎬 Watch: drawing a line')}`]],
+    venn: [[9, `<p>A <b>Venn diagram</b> uses circles to sort things. The overlap holds things in <b>both</b> circles.</p>
+      <ul><li><b>A ∩ B</b> (intersection) = in A <b>and</b> B – the overlap.</li><li><b>A ∪ B</b> (union) = in A <b>or</b> B (or both) – everything inside either circle. Count the overlap <b>once</b>.</li><li><b>Neither</b> = in the box but outside both circles.</li><li><b>Probability = favourable ÷ total</b>, and the total includes the "neither" group.</li></ul>
+      ${ex('P(A or B) = (5 + 3 + 4) ÷ 14 = 12/14 = <b>6/7</b>.')}
+      ${D([dm('14 students: 5 like only A, 3 like both, 4 like only B, 2 like neither', venD(null)), dm('<b>Both</b> (A ∩ B): the overlap, 3 students', venD('both')), dm('<b>A or B</b> (A ∪ B): everything inside either circle: 5 + 3 + 4 = 12', venD('union')), dm('<b>Neither</b>: outside both circles, 2 students', venD('neither')), dm('So P(A or B) = 12 ÷ 14 = <b>6/7</b>')], '🎬 Watch: reading a Venn diagram')}`]],
+    round: [[9, `<p><b>Rounding</b> makes a number simpler. Find the place you are rounding to, then look at the digit <b>just after it</b>: <b>5 or more</b> rounds <b>up</b>, <b>4 or less</b> stays.</p>
+      <ul><li>Nearest 10: 47 → 50. Nearest 100: 683 → 700. 1 decimal place: 6.347 → 6.3.</li><li>To <b>estimate</b>, round each number first, then do the easy sum: 49 × 31 ≈ 50 × 30 = 1500.</li><li><b>Significant figures</b>: skip leading zeros; the first non-zero digit is figure 1.</li></ul>
+      ${ex('Round 6.347 to 1 decimal place: the digit after the 3 is 4, so it stays: <b>6.3</b>.')}`]],
+    speed: [[9, `<p><b>Speed</b> tells you how far you go in one hour. The three ideas are linked in a triangle: <b>D</b> on top, <b>S</b> and <b>T</b> underneath. <b>Cover the one you want</b>!</p>
+      <ul><li>Cover S: S = D ÷ T.</li><li>Cover D: D = S × T.</li><li>Cover T: T = D ÷ S.</li></ul>
+      <p>If the time is in minutes, change it to hours first (÷ 60) when the speed is in km/h.</p>
+      ${D([dm('To find speed, cover the S in the triangle', M.sdt('S')), dm('D is on top of T, so <b>speed = distance ÷ time</b>', M.sdt('S')), dm('120 km in 2 hours: 120 ÷ 2 = <b>60 km/h</b>')], '🎬 Watch: the DST triangle')}`]]
+  });
+  // extra animated demos on older lessons
+  LESSONS.bodmas[0][1] += D([dm('Work out <b>3 + 4 × 2</b>. BODMAS says multiply BEFORE you add', eqv('3 + <b class="sw">4 × 2</b>')), dm('4 × 2 = 8', eqv('3 + <b class="sw">8</b>')), dm('Now add: 3 + 8 = <b>11</b> (not 14!)', eqv('11'))], '🎬 Watch: which step comes first?');
+  LESSONS.bodmas[1][1] += D([dm('Work out <b>(2 + 3)² × 2</b>', eqv('(<b class="sw">2 + 3</b>)² × 2')), dm('Brackets first: 2 + 3 = 5', eqv('<b class="sw">5²</b> × 2')), dm('Powers next: 5² = 25', eqv('<b class="sw">25 × 2</b>')), dm('Multiply last: 25 × 2 = <b>50</b>', eqv('50'))], '🎬 Watch: brackets, then powers');
+  LESSONS.neg[0][1] += D([dm('Start at 3 on the number line. We want <b>3 − 5</b>', M.Anim.jump(-5, 5, 3)), dm('Subtracting means moving LEFT. Move 5 steps left, past zero…', M.Anim.jump(-5, 5, 3, -2)), dm('We land on <b>−2</b>. So 3 − 5 = −2')], '🎬 Watch: crossing zero');
+  LESSONS.missing[0][1] += D([dm('Think of an equation as a balanced scale: <b>? + 7 = 15</b>', M.balance('? + 7', '15')), dm('Take 7 off BOTH sides so it stays balanced', M.balance('?', '15 − 7')), dm('? = 15 − 7 = <b>8</b>')], '🎬 Watch: keep it balanced');
+
+  /* Default first-clue strategies, used when a question has no specific hint of its own */
+  const TOPIC_HINT = {
+    wordmulti: 'Underline the numbers, then decide what is happening to them: joining, taking away, sharing or grouping.', multi: 'Split the bigger number into tens and ones, multiply each part, then add the parts.', division: 'Think "how many groups fit?" or use the times table backwards.',
+    place: 'Write the digits under their place headings (hundreds, tens, ones…) to see each digit\'s value.', decimals: 'Line up the decimal points so tenths sit under tenths, hundredths under hundredths.', fracpic: 'Count the equal parts in total (bottom number) and how many are shaded (top number).',
+    fracop: 'Make the bottom numbers (denominators) the same first, then work with the tops.', fdp: 'Use 1/2 = 0.5 = 50% and 1/4 = 0.25 = 25% as stepping stones; per cent means "out of 100".', pattern: 'Work out how much the numbers change each step (find the gap).',
+    money: 'Work in cents for exact amounts or line up the dollars and cents, then add or subtract.', ratio: 'Add the ratio parts to find the total number of parts, then find the size of one part.', algebra: 'Do the opposite (inverse) operation to undo each step, working backwards.',
+    bodmas: 'BODMAS: brackets first, then powers, then × and ÷, then + and −. Find the step that comes first.', factors: 'List the multiplication pairs that make the number, going up from 1.', neg: 'Picture a number line. Adding moves right, subtracting moves left.',
+    roots: 'Think of a square number: which number times itself gives this?', indices: 'Write the power out as repeated multiplication, then look for the index law.', measure: 'Check the units first – convert to the same unit before you calculate.',
+    clock: 'Break the time into hours and minutes, and count up to the next whole hour.', geometry: 'Remember the angle rules: a straight line 180°, a triangle 180°, around a point 360°.', pythag: 'Square the two sides you know, then add (for the long side) or subtract (for a short side).',
+    coords: 'Coordinates go across first (x), then up (y): (x, y).', stats: 'Read the scale on the axis carefully before you read off any values.', prob: 'Probability = number of ways you want ÷ total number of outcomes.',
+    area: 'Pick the right formula, then label each length before you multiply.', volume: 'Find the area of the base first, then multiply by the height (or length).', missing: 'Work backwards with the opposite operation (the inverse).',
+    conv: 'Remember: a number touching a letter means multiply, and only LIKE terms (same letter) can be joined.', subst: 'Swap each letter for its number (put negatives in brackets), then follow BODMAS.', expand: 'Multiply the number outside by EVERY term inside the bracket.',
+    linegraph: 'On the y-axis x = 0; on the x-axis y = 0. Put that in the rule to find the intercept.', venn: 'Count the numbers in each region of the diagram first, then decide which regions the question wants.', round: 'Look at the digit just after the place you are rounding to: 5 or more rounds up.', speed: 'Use the DST triangle: cover what you want to find.'
+  };
+
   function lessonFor(topic, L) { const arr = LESSONS[topic] || [[9, '']]; for (const e of arr) if (L <= e[0]) return e[1]; return arr[arr.length - 1][1]; }
 
   /* ---------- Module builder ---------- */
@@ -195,6 +254,7 @@
         }
         q.topic = topic; q.n = qs.length; q.id = `m${idx + 1}q${qs.length + 1}`; q.L = rd2(L);
         if (!q.desc) q.desc = M.strip(q.prompt);
+        if (!q.hint || /^Break it into small steps/.test(q.hint)) q.hint = TOPIC_HINT[topic] || q.hint;
         qs.push(q); blockQs.push(q);
       }
       blocks.push({ topic, name: TOPICS[topic][0], emoji: TOPICS[topic][1], lesson: lessonFor(topic, base + 0.2), qs: blockQs });
@@ -204,5 +264,5 @@
   const rd2 = x => Math.round(x * 100) / 100;
   const yearOf = L => L < 2.5 ? 'Year 2' : L < 3.5 ? 'Year 3' : L < 4.5 ? 'Year 4' : L < 5.5 ? 'Year 5' : L < 6.7 ? 'Year 6' : L < 7.5 ? 'Year 7' : 'Year 8';
 
-  g.MQ.Course = { TOPICS, LEVELS, PLAN, LESSONS, buildModule, lessonFor, yearOf, count: PLAN.length };
+  g.MQ.Course = { TOPIC_HINT, TOPICS, LEVELS, PLAN, LESSONS, buildModule, lessonFor, yearOf, count: PLAN.length };
 })(typeof window !== 'undefined' ? window : globalThis);

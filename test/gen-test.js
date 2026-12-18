@@ -1,4 +1,4 @@
-require('../js/engine.js'); require('../js/gens1.js'); require('../js/gens2.js');
+require('../js/engine.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/gens3.js');
 const M = globalThis.MQ; const G = M.G;
 let bad = 0, n = 0; const errs = {};
 for (const k of Object.keys(G)) for (let L = 1; L <= 9; L += 0.5) for (let s = 1; s <= 120; s++) {

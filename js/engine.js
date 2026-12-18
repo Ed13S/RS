@@ -307,6 +307,28 @@
     if ((m = s.match(/^-?\d*\.\d+$/))) { const f = parseFloat(s); return { n: Math.round(f * 1000), d: 1000, mixed: false, dec: true }; }
     return null;
   }
+  /* Algebra answers: compare expressions as polynomials, so 6+3x, 3x+6 and 3 x + 6 all match */
+  function polyParse(s) {
+    s = String(s).toLowerCase().replace(/[−–—]/g, '-').replace(/[×·*]/g, '').replace(/\s+/g, '').replace(/²/g, '^2').replace(/³/g, '^3');
+    if (!s || /[^a-z0-9.+\-^]/.test(s)) return null;
+    const terms = s.match(/[+-]?[^+-]+/g); if (!terms || terms.join('') !== s) return null;
+    const map = {};
+    for (const t of terms) {
+      const m = t.match(/^([+-]?)(\d*\.?\d*)((?:[a-z](?:\^\d+)?)*)$/); if (!m) return null;
+      let c = m[2] === '' ? (m[3] === '' ? NaN : 1) : parseFloat(m[2]); if (isNaN(c)) return null; if (m[1] === '-') c = -c;
+      const vs = {}; (m[3].match(/[a-z](?:\^\d+)?/g) || []).forEach(v => { const b = v[0], e = v.length > 1 ? +v.slice(2) : 1; vs[b] = (vs[b] || 0) + e; });
+      const key = Object.keys(vs).sort().map(b => b + '^' + vs[b]).join('');
+      map[key] = (map[key] || 0) + c;
+    }
+    Object.keys(map).forEach(k => { if (Math.abs(map[k]) < 1e-9) delete map[k]; });
+    return map;
+  }
+  function polyEq(a, b) {
+    const x = polyParse(a), y = polyParse(b); if (!x || !y) return false;
+    const ks = new Set(Object.keys(x).concat(Object.keys(y)));
+    for (const k of ks) if (Math.abs((x[k] || 0) - (y[k] || 0)) > 1e-6) return false;
+    return true;
+  }
   function check(q, input) {
     input = String(input == null ? '' : input).trim();
     if (!input) return false;
@@ -321,14 +343,15 @@
       }
       case 'coord': { const m = input.match(/^\(?\s*([-−]?\d+)\s*[,;]\s*([-−]?\d+)\s*\)?$/); if (!m) return false; const a = q.answer.split(','); return +m[1].replace('−', '-') === +a[0] && +m[2].replace('−', '-') === +a[1]; }
       case 'mc': return String(input) === String(q.answer);
-      case 'text': { const nz = x => { x = String(x).toLowerCase().replace(/\s+/g, ' ').trim(); return q.nospace ? x.replace(/ /g, '') : x; }; return [q.answer].concat(q.accept || []).map(nz).indexOf(nz(input)) >= 0; }
+      case 'text': { if (q.alg) return [q.answer].concat(q.accept || []).some(a => polyEq(input, a)); const nz = x => { x = String(x).toLowerCase().replace(/\s+/g, ' ').trim(); return q.nospace ? x.replace(/ /g, '') : x; }; return [q.answer].concat(q.accept || []).map(nz).indexOf(nz(input)) >= 0; }
     }
     return false;
   }
-  function displayAnswer(q) { return q.type === 'mc' ? q.choices[+q.answer] : (q.pre || '') + q.answer + (q.unit ? ' ' + q.unit : ''); }
+  function prettyAlg(s) { return String(s).replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/(?!^)([+-])/g, ' $1 ').replace(/-/g, '−'); }
+  function displayAnswer(q) { return q.type === 'mc' ? q.choices[+q.answer] : (q.pre || '') + (q.alg ? prettyAlg(q.answer) : q.answer) + (q.unit ? ' ' + q.unit : ''); }
 
   g.MQ = g.MQ || {};
-  Object.assign(g.MQ, { RNG, NAMES, ITEMS, gcd, lcm, rd, T, esc, strip, fmt, raw, mon, sup, frac, B, C, svg, tx, ln, rc, poly, circ, cellGrid, dotArray, fracBar, fracCircle, fracGrid, barChart, lineChart, spinner, numberLine, clock, rectLabeled, isoCuboid, boxLabeled, fan, parallel, triangleAngles, quadAngles, rightTri, coordGrid, machine, tally, ruler, lShape, triShape, paraShape, trapShape, circleShape, cylShape, prismShape, check, parseNum, parseFrac, displayAnswer });
+  Object.assign(g.MQ, { polyParse, polyEq, RNG, NAMES, ITEMS, gcd, lcm, rd, T, esc, strip, fmt, raw, mon, sup, frac, B, C, svg, tx, ln, rc, poly, circ, cellGrid, dotArray, fracBar, fracCircle, fracGrid, barChart, lineChart, spinner, numberLine, clock, rectLabeled, isoCuboid, boxLabeled, fan, parallel, triangleAngles, quadAngles, rightTri, coordGrid, machine, tally, ruler, lShape, triShape, paraShape, trapShape, circleShape, cylShape, prismShape, check, parseNum, parseFrac, displayAnswer });
   /* LLM helper: Anthropic key (sk-ant-...), OpenRouter key (sk-or-...), or a proxy URL */
   g.MQ.llm = async function (system, user, maxTokens) {
     const CFG = g.MQ_CONFIG || {}, key = CFG.CLUE_API_KEY || '', max = maxTokens || 220;
