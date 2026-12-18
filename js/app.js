@@ -13,14 +13,14 @@
   let adminMode = !!LS.get('mq_admin', false);
   const SK = () => adminMode ? 'mq_state_admin' : 'mq_state_v2', NK = () => adminMode ? 'mq_name_admin' : 'mq_name';
   let st = { name: '', mods: {} }, mod = null, mi = -1, mst = null, curN = 0, curSince = 0, streak = 0, saveT = 0, muted = LS.get('mq_muted', false);
-  const label = i => DPW > 1 ? `Week ${Math.floor(i / DPW) + 1} · Day ${i % DPW + 1}` : `Week ${i + 1}`;
+  const label = i => i >= 30 ? `Level Up ${i - 29}` : DPW > 1 ? `Week ${Math.floor(i / DPW) + 1} · Day ${i % DPW + 1}` : `Week ${i + 1}`;
   const stars = s => s >= 27 ? 3 : s >= 21 ? 2 : 1;
   const mm = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const mins = ms => { const s = Math.round(ms / 1000); return s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s'; };
   const okCount = m => m ? Object.values(m.q || {}).filter(x => x.ok).length : 0;
   const resolved = m => m ? Object.values(m.q || {}).filter(x => x.ok || x.rev).length : 0;
   let ctl = {}, ctlSig = '';
-  const unlocked = i => { if (adminMode) return true; const a = ctl.access && ctl.access[i]; if (a === 'open') return true; if (a === 'lock') return false; return !!ctl.all || CFG.UNLOCK_ALL || i === 0 || !!(st.mods[i - 1] && st.mods[i - 1].done); };
+  const unlocked = i => { if (adminMode) return true; const a = ctl.access && ctl.access[i]; if (a === 'open') return true; if (a === 'lock') return false; return !!ctl.all || CFG.UNLOCK_ALL || i === 0 || (i === 30 && !!CFG.LEVELUP_OPEN) || !!(st.mods[i - 1] && st.mods[i - 1].done); };
   const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
   function ding(ok) {
     if (muted) return; try { const ctx = ding.c || (ding.c = new (window.AudioContext || window.webkitAudioContext)()), o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type = 'sine'; const t0 = ctx.currentTime; (ok ? [660, 880, 1100] : [220]).forEach((f, i) => o.frequency.setValueAtTime(f, t0 + i * .09)); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.15, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + (ok ? .34 : .2)); o.start(t0); o.stop(t0 + .4); } catch (e) { }
@@ -117,14 +117,15 @@
     mod = null; Guard.stop();
     const doneN = Object.values(st.mods).filter(x => x.done).length, starsT = Object.values(st.mods).reduce((a, m) => a + (m.done ? stars(m.score) : 0), 0);
     let next = -1; for (let i = 0; i < NMOD; i++) if (!(st.mods[i] && st.mods[i].done)) { next = i; break; }
-    const d = Math.floor(Date.now() / 864e5), j = M.Fun.joke(d);
+    const fd = M.Fun.daily();
     let h = `<div class="top"><div class="brand"><div class="logo">🦉</div><div><h1>MathQuest</h1><p>${esc(st.name)}'s adventure map</p></div></div>${searchHTML()}</div>
     <div class="card hero"><div class="pip">🦉</div><div><div class="bubble">${doneN === 0 ? `Welcome, <b>${esc(st.name)}</b>! Pick your first mission and let's uncover a secret picture!` : doneN >= NMOD ? '🏆 You finished EVERY mission! You are a maths legend!' : `Great work, <b>${esc(st.name)}</b>! You've found <b>${doneN}</b> of ${NMOD} secret pictures.`}</div>
     <div class="stats" style="margin-top:10px"><span class="chip">⭐ ${starsT} stars</span><span class="chip">🖼️ ${doneN}/${NMOD} pictures</span>${next >= 0 && unlocked(next) ? `<button class="fun" data-open="${next}">▶ ${st.mods[next] && resolved(st.mods[next]) ? 'Continue' : 'Start'} ${label(next)}</button>` : ''}</div>
-    <div class="joke" style="margin-top:12px"><div class="q" style="all:unset"><b>😄 Joke of the day:</b> ${esc(j[0])}</div><button class="small ghost" id="jbtn">Show the punchline</button><div id="jans" class="hidden fun" style="font-size:20px;margin-top:6px">${esc(j[1])}</div></div></div></div>
+    <div style="margin-top:12px">${funCard(fd, 'home')}</div></div></div>
     ${adminMode ? '<div class="card" style="background:#fff9e6;border-color:#ffe29a"><b>👑 Admin mode</b> – everything is unlocked and nothing you do here is tracked or alerted. <button class="small" id="adash">Open dashboard</button> <button class="small ghost" id="alogout">Log out of admin</button></div>' : ''}
     <div class="grid">`;
     for (let i = 0; i < NMOD; i++) {
+      if (i === 30) h += `<div class="lvdiv"><span>🚀 LEVEL UP ZONE</span><small>Extra missions: algebra, graphs, brackets, Venn diagrams and more!</small></div>`;
       const m = st.mods[i], ul = unlocked(i), isDone = m && m.done, ok = okCount(m), P = C.PLAN[i], em = P[1].map(k => C.TOPICS[k][1]).join(' ');
       h += `<div class="mod ${isDone ? 'done' : ''} ${ul ? '' : 'locked'}" data-i="${i}" data-text="${esc((label(i) + ' ' + P[0] + ' ' + P[1].map(k => C.TOPICS[k][0]).join(' ')).toLowerCase())}">
         <div class="wk">${label(i)}</div><h3>${esc(P[0])}</h3><div class="emojis">${em}</div>
@@ -134,7 +135,7 @@
     }
     APP.innerHTML = h + `</div><p class="small" style="text-align:center;margin-top:20px"><button class="small ghost" id="switch">Not ${esc(st.name)}? Switch player</button></p>`;
     bindSearch(); window.scrollTo(0, 0);
-    $('#jbtn').onclick = () => { $('#jans').classList.remove('hidden'); $('#jbtn').remove(); };
+    wireFun();
     $$('[data-open]').forEach(b => b.onclick = () => { const i = +b.dataset.open; if (unlocked(i)) openModule(i); });
     $('#switch').onclick = () => { if (adminMode) { adminLogout(); return; } st = { name: '', mods: {} }; LS.set('mq_state_v2', st); LS.set('mq_name', ''); T.queue = []; welcome(); };
     const ao = $('#adash'); if (ao) ao.onclick = () => { location.href = 'admin.html'; }; const al = $('#alogout'); if (al) al.onclick = adminLogout;
@@ -155,32 +156,41 @@
   }
 
   /* ---------- module screen ---------- */
+  /* Jokes & riddles: students get ONE at login each day and ONE per module; the admin can ask for as many as they like */
+  const funCard = (f, where) => {
+    const isR = f.kind === 'riddle', lbl = where === 'home' ? (isR ? '🧩 Riddle of the day:' : '😄 Joke of the day:') : (isR ? '🧩 Module riddle:' : '😄 Module giggle:');
+    return `<div class="joke fun-card" id="fun"><div class="q" style="all:unset"><b>${lbl}</b> <span id="fq">${esc(f.it[0])}</span></div><button class="small ghost" id="fbtn">${isR ? 'Reveal answer' : 'Show the punchline'}</button><div id="fans" class="hidden fun" style="font-size:20px;margin-top:6px">${esc(f.it[1])}</div>${adminMode ? '<div class="more"><button class="small" data-more="joke">🎲 Another joke</button><button class="small" data-more="riddle">🧩 Another riddle</button><span class="small">👑 admin: unlimited</span></div>' : '<div class="once">One new ' + (where === 'home' ? 'joke or riddle every day' : 'for each mission') + '! 🌟</div>'}</div>`;
+  };
+  function wireFun() {
+    const b = $('#fbtn'); if (b) b.onclick = () => { $('#fans').classList.remove('hidden'); b.classList.add('hidden'); T.log('fun_reveal', { mod: mi + 1 }); };
+    $$('[data-more]').forEach(x => x.onclick = () => { if (!adminMode) return; const f = M.Fun.random(x.dataset.more); $('#fq').textContent = f.it[0]; $('#fans').textContent = f.it[1]; $('#fans').classList.add('hidden'); const bb = $('#fbtn'); bb.classList.remove('hidden'); bb.textContent = f.kind === 'riddle' ? 'Reveal answer' : 'Show the punchline'; });
+  }
+  const solBox = (q, rev, all) => `<div class="sol"><div class="solh">💡 How it works</div>${M.Anim.html(M.Anim.stepsFor(q), { auto: !all, all: !!all })}${rev ? `<div class="solans"><b>Answer: ${esc(M.displayAnswer(q))}</b></div>` : ''}</div>`;
   function qHTML(q) {
     const s = mst.q[q.id] || {}, isMc = q.type === 'mc';
     let input;
     if (isMc) input = `<div class="choices">${q.choices.map((c, k) => `<button type="button" data-mc="${k}" class="${s.ok && String(k) === String(q.answer) ? 'good' : ''}" ${s.ok || s.rev ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`;
     else {
-      const ph = q.type === 'frac' ? 'e.g. 3/4 or 1 2/5' : q.type === 'coord' ? 'e.g. 3,4' : q.nospace ? 'e.g. 2:3' : 'type your answer';
-      const im = (q.type === 'num' && parseFloat(q.answer) >= 0) ? 'decimal' : 'text';
-      input = `<div class="ans">${q.pre ? `<span class="pre">${q.pre}</span>` : ''}<input type="text" inputmode="${TOUCH ? 'none' : im}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="Answer for question ${q.n + 1}" value="${s.ok ? esc(s.given || '') : ''}" class="${s.ok ? 'good' : ''}" ${s.ok || s.rev ? 'readonly' : ''}>${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}<button type="button" class="chk" ${s.ok || s.rev ? 'disabled' : ''}>Check ✓</button></div>`;
+      const ph = q.ph ? q.ph : q.type === 'frac' ? 'e.g. 3/4 or 1 2/5' : q.type === 'coord' ? 'e.g. 3,4' : q.nospace ? 'e.g. 2:3' : 'type your answer';
+      const im = (q.type === 'num' && parseFloat(q.answer) >= 0 && !q.alg) ? 'decimal' : 'text';
+      input = `<div class="ans">${q.pre ? `<span class="pre">${q.pre}</span>` : ''}<input type="text" data-alg="${q.alg ? 1 : 0}" inputmode="${TOUCH ? 'none' : im}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="Answer for question ${q.n + 1}" value="${s.ok ? esc(s.given || '') : ''}" class="${s.ok ? 'good' : ''}" ${s.ok || s.rev ? 'readonly' : ''}>${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}<button type="button" class="chk" ${s.ok || s.rev ? 'disabled' : ''}>Check ✓</button></div>`;
     }
-    return `<div class="q ${s.ok ? 'ok' : s.rev ? 'rev' : ''}" id="q${q.n}" data-n="${q.n}"><div class="qh"><div class="qn">${s.ok ? '✓' : q.n + 1}</div><div class="qp">${q.prompt}</div></div>${q.svg || ''}${input}<div class="fb ${s.ok ? 'good' : ''}">${s.ok ? PRAISE[q.n % PRAISE.length] : ''}</div><div class="extra">${hintsHTML(s)}${s.ok || s.rev ? `<div class="sol">💡 ${q.sol}${s.rev ? '<br><b>Answer: ' + esc(M.displayAnswer(q)) + '</b>' : ''}</div>` : ''}</div><div class="wkrow"><button type="button" class="ghost small work">✏️ Working out${s.wk ? ' ✓' : ''}</button></div>${s.ok || s.rev ? '' : `<div class="tools"><button type="button" class="ghost small clue">🦉 Ask Professor Pip for a clue <span class="cl">${cluesLeft()} left today</span></button><button type="button" class="warn small help">🙋 Ask for help</button><button type="button" class="warn small show hidden">👀 Show me how</button></div>`}</div>`;
+    return `<div class="q ${s.ok ? 'ok' : s.rev ? 'rev' : ''}" id="q${q.n}" data-n="${q.n}"><div class="qh"><div class="qn">${s.ok ? '✓' : q.n + 1}</div><div class="qp">${q.prompt}</div></div>${q.svg || ''}${input}<div class="fb ${s.ok ? 'good' : ''}">${s.ok ? PRAISE[q.n % PRAISE.length] : ''}</div><div class="extra">${hintsHTML(s)}${s.ok || s.rev ? solBox(q, s.rev, true) : ''}</div><div class="wkrow"><button type="button" class="ghost small work">✏️ Working out${s.wk ? ' ✓' : ''}</button></div>${s.ok || s.rev ? '' : `<div class="tools"><button type="button" class="ghost small clue">🦉 Ask Professor Pip for a clue <span class="cl">${cluesLeft()} left today</span></button><button type="button" class="warn small help">🙋 Ask for help</button><button type="button" class="warn small show hidden">👀 Show me how</button></div>`}</div>`;
   }
   function renderModule(resume, silent) {
     curN = 0; for (const q of mod.questions) { const s = mst.q[q.id]; if (!(s && (s.ok || s.rev))) { curN = q.n; break; } }
-    const sc = M.Pictures.scene(mi), order = new M.RNG(mi * 7919 + 5).shuffle(Array.from({ length: 30 }, (_, k) => k)), j = M.Fun.joke(mi), rd = M.Fun.riddle(mi);
+    const sc = M.Pictures.scene(mi), order = new M.RNG(mi * 7919 + 5).shuffle(Array.from({ length: 30 }, (_, k) => k)), fm = M.Fun.forModule(mi);
     mod.scene = sc; mod.order = order;
     let h = `<div class="mbar"><button class="ghost small" id="back">← Map</button><h2>${label(mi)}: ${esc(mod.title)}</h2><span class="chip" id="pcount">0/30</span><span class="chip" id="timer">⏱ 0:00</span><button class="ghost small" id="fs" title="Full screen">⛶</button><button class="ghost small" id="mute">${muted ? '🔇' : '🔊'}</button></div>
     <div class="layout"><div class="main">
-    <div class="joke"><div><b>😄 Today's giggle:</b> ${esc(j[0])}</div><button class="small ghost" id="jbtn">Punchline</button><div id="jans" class="hidden fun" style="font-size:20px;margin-top:4px">${esc(j[1])}</div></div><div style="height:16px"></div>`;
+    ${funCard(fm, 'module')}<div style="height:16px"></div>`;
     mod.blocks.forEach((b, bi) => {
       h += `<section class="block"><div class="bhead"><span class="em">${b.emoji}</span><h3>Part ${bi + 1}: ${esc(b.name)}</h3></div>
       <details class="lesson" ${bi === 0 && !resume ? 'open' : ''}><summary>📘 Learn it first</summary>${b.lesson}</details>${b.qs.map(qHTML).join('')}</section>`;
     });
     h += `</div><aside class="side"><div class="art">${sc.svg}<div class="tiles">${Array.from({ length: 30 }, (_, k) => `<div class="tile" data-t="${k}">${k + 1}</div>`).join('')}</div></div><div class="ptitle" id="ptitle">🖼️ Mystery picture!</div>
     <div class="bar"><span id="pbar"></span></div>
-    <div class="card" style="padding:14px"><div class="pipbox"><div class="e">🦉</div><div id="pip" class="bubble">Hi ${esc(st.name)}! Every right answer opens a tile. Let's do this!</div></div><div class="small" id="streak" style="margin-top:6px"></div></div>
-    <div class="card" style="padding:14px"><b>🧩 Riddle:</b> ${esc(rd[0])}<br><button class="small ghost" id="rbtn" style="margin-top:6px">Reveal answer</button><div id="rans" class="hidden fun" style="font-size:19px;margin-top:6px">${esc(rd[1])}</div></div></aside></div>`;
+    <div class="card" style="padding:14px"><div class="pipbox"><div class="e">🦉</div><div id="pip" class="bubble">Hi ${esc(st.name)}! Every right answer opens a tile. Let's do this!</div></div><div class="small" id="streak" style="margin-top:6px"></div></div></aside></div>`;
     APP.innerHTML = h; if (!silent) window.scrollTo(0, 0);
     wire(); syncTiles(false); updateProgress(); setCur(curN);
     KP.inp = null; KP.open(); Guard.start(); if (!silent) T.log(resume ? 'module_resume' : 'module_start', { mod: mi + 1, label: label(mi), title: mod.title, done: okCount(mst) });
@@ -205,8 +215,7 @@
     $('#back').onclick = () => { T.log('module_exit', { mod: mi + 1, ok: okCount(mst) }); save(true); cloudSave(); home(); };
     $('#mute').onclick = () => { muted = !muted; LS.set('mq_muted', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
     $('#fs').onclick = () => Guard.goFullscreen(true);
-    $('#jbtn').onclick = () => { $('#jans').classList.remove('hidden'); $('#jbtn').remove(); };
-    $('#rbtn').onclick = () => { $('#rans').classList.remove('hidden'); $('#rbtn').remove(); T.log('riddle_reveal', { mod: mi + 1 }); };
+    wireFun();
     const main = $('.main');
     main.addEventListener('focusin', e => { const q = qOf(e.target); if (q) setCur(q.n); });
     main.addEventListener('pointerdown', e => { const q = qOf(e.target); if (q) setCur(q.n); });
@@ -239,7 +248,7 @@
       const inp = $('input', card); if (inp) { inp.classList.remove('bad'); inp.classList.add('good'); inp.readOnly = true; $('.chk', card).disabled = true; KP.next(); }
       if (q.type === 'mc') $$('[data-mc]', card).forEach(b => { b.disabled = true; if (String(b.dataset.mc) === String(q.answer)) b.classList.add('good'); });
       const fb = $('.fb', card); fb.className = 'fb good'; fb.textContent = PRAISE[(q.n + s.att) % PRAISE.length] + (s.att === 1 ? '  (first try!)' : '');
-      $('.extra', card).innerHTML = `<div class="sol">💡 ${q.sol}</div>`; const tools = $('.tools', card); if (tools) tools.remove();
+      $('.extra', card).innerHTML = solBox(q, false); M.Anim.mount($('.anim', card)); const tools = $('.tools', card); if (tools) tools.remove();
       revealNext(); updateProgress(); pip(streak >= 3 ? `🔥 ${streak} in a row! You're on fire!` : PRAISE[(q.n * 3) % PRAISE.length]); save();
       if (resolved(mst) >= 30) setTimeout(finish, 900); else setTimeout(() => focusNext(q.n), 600);
     } else {
@@ -259,7 +268,7 @@
     const s = qSt(q); if (s.ok || s.rev) return; s.rev = true; const card = $('#q' + q.n);
     T.log('reveal', { mod: mi + 1, q: q.n + 1, qid: q.id, qText: qtext(q), att: s.att, wrong: s.wrong.slice(-5) });
     card.classList.add('rev'); $('.qn', card).textContent = '👀'; const inp = $('input', card); if (inp) inp.readOnly = true; KP.next(); $$('button', card).forEach(b => { if (!b.classList.contains('clue') && !b.classList.contains('show')) b.disabled = true; });
-    $('.extra', card).innerHTML = `<div class="sol">💡 ${q.sol}<br><b>Answer: ${esc(M.displayAnswer(q))}</b></div>`; const t = $('.tools', card); if (t) t.remove(); const fb = $('.fb', card); fb.className = 'fb'; fb.textContent = 'No worries – learn it, then try the next one! 🌟';
+    $('.extra', card).innerHTML = solBox(q, true); M.Anim.mount($('.anim', card)); const t = $('.tools', card); if (t) t.remove(); const fb = $('.fb', card); fb.className = 'fb'; fb.textContent = 'No worries – learn it, then try the next one! 🌟';
     streak = 0; updateProgress(); save(); if (resolved(mst) >= 30) setTimeout(finish, 900);
   }
 
@@ -303,13 +312,14 @@
 
   /* ---------- clues from Professor Pip ---------- */
   function fallbackClue(q, n) {
-    const asks = ['What is this question asking you to find? Say it in your own words. 🤔',
-      'Which numbers matter here, and what is happening to them – are they being joined, taken away, shared or grouped? 🧐'];
-    if (n <= 2) return asks[n - 1];
-    const hint = String(q.hint || 'Break it into small steps and do one at a time.');
-    if (n === 3) return hint + ' Write each step on paper (or tap ✏️ Working out). 📝';
-    const first = String(M.strip(q.sol || '')).split(/[;,]|\bthen\b/i)[0].trim();
-    if (first && first.length < 60 && !leaks(first, q) && !/\?/.test(first)) return 'Start like this: ' + first + '. Now do the next step with that answer! 🌟';
+    // Clue 1 is a real strategy for THIS question; later clues walk through the method, one step further each time.
+    const th = (C.TOPIC_HINT || {})[q.topic], hint = String(q.hint || th || 'Break it into small steps and do one at a time.');
+    const steps = M.Anim.splitSol(q.sol).filter(x => !leaks(M.strip(x), q) && !/\?/.test(M.strip(x)));
+    const safe = x => M.strip(x).replace(/\s+/g, ' ');
+    if (n <= 1) return hint + ' 🦉';
+    if (n === 2) return steps.length > 1 ? 'Your first step is: ' + safe(steps[0]) + '. Try the rest from there! 💪' : (th && th !== hint ? th : hint) + ' Write each step on paper (or tap ✏️ Working out). 📝';
+    const k = Math.min(n - 2, Math.max(1, steps.length - 1));
+    if (steps.length > 1) return 'So far: ' + steps.slice(0, k).map(safe).join(' → ') + '. Now do what is left! 🌟';
     return hint + ' Do it one step at a time and check each step – you are close! 🌟';
   }
   function leaks(text, q) {
@@ -320,7 +330,7 @@
   }
   async function getClue(q, n, s) {
     if (!CFG.CLUE_API_KEY && !CFG.CLUE_PROXY_URL) return { text: fallbackClue(q, n), ai: false };
-    const sys = `You are Professor Pip, a kind, playful owl who helps a child (about 10 years old, in Australia) with maths. Write ONE short reply about THIS question: at most 2 short sentences (3 for clue 3 or more), simple words, at most one emoji. NEVER state the final answer, NEVER do the final calculation, and never write a number equal to the answer. This is clue number ${n} for this question. Clue 1: ask ONE guiding question about what the question is asking or what she notices (mention the objects in the story). Clue 2: ask which numbers matter and what is happening to them in the story. Clue 3: be much more explicit and tell her exactly what to do: name the operation(s) and which numbers to use, in order, but do not give any results. Clue 4 or more: get closer still: walk through the first step with her (you may give the result of that first step only if it is NOT the final answer), then tell her exactly what is left to do. Never just say 'read the question carefully'. If her wrong tries show a common mistake, gently point at it. Be warm and encouraging.`;
+    const sys = `You are Professor Pip, a kind, playful owl who helps a child (about 10 years old, in Australia) with maths. Write ONE short reply about THIS question: at most 2 short sentences (3 for clue 3 or more), simple words, at most one emoji. NEVER state the final answer, NEVER do the final calculation, and never write a number equal to the answer. This is clue number ${n} for this question. EVERY clue must be specific and useful for THIS question and must NEVER be generic like 'read the question carefully' or 'what is it asking?'. Clue 1: name the key idea, rule or strategy she needs for this exact question and the very first thing to do (for example 'Undo the + first, then undo the x' or 'Multiply before you add'), using the real numbers or objects from the question, without giving any results. Clue 2: tell her the first step with the numbers and what operation to use, and give the result of that first step only if it is NOT the final answer. Clue 3: name every operation and which numbers to use, in order, without giving the final result. Clue 4 or more: walk through all steps except the last with her (intermediate results are fine if they are NOT the final answer) and tell her exactly what is left to do. If her wrong tries show a common mistake, gently point at it. Be warm and encouraging.`;
     const user = `Question (diagram described in words if any): ${q.desc}\n\nFOR YOUR EYES ONLY (never reveal): correct answer = ${M.displayAnswer(q)}; method = ${M.strip(q.sol)}\n\nThe child's wrong tries so far: ${s.wrong.length ? s.wrong.slice(-4).join(', ') : 'none yet'}.\n\nWrite clue ${n} now.`;
     try {
       const text = await M.llm(sys, user, 220);
@@ -351,7 +361,7 @@
   function showDone(review) {
     const sc = M.Pictures.scene(mi), s = mst.score || okCount(mst), nxt = mi + 1 < NMOD ? mi + 1 : -1;
     showOv(`<div style="font-size:54px">${'⭐'.repeat(stars(s))}</div><h2>${review ? 'Your picture!' : label(mi) + ' complete!'}</h2><div class="art" style="margin:10px auto;max-width:360px">${sc.svg}</div><p class="fun" style="font-size:22px;margin:4px 0">${esc(sc.title)}</p>
-      <p><b>${s}/30</b> correct${mst.ms ? ' · ' + mins(mst.ms) : ''}</p><div class="joke">${review ? '' : '🧩 You earned the riddle answer: <b>' + esc(M.Fun.riddle(mi)[1]) + '</b>'}</div>
+      <p><b>${s}/30</b> correct${mst.ms ? ' · ' + mins(mst.ms) : ''}</p><div class="joke">${review || adminMode || M.Fun.forModule(mi).kind !== 'riddle' ? '' : '🧩 You earned the riddle answer: <b>' + esc(M.Fun.forModule(mi).it[1]) + '</b>'}</div>
       <p style="margin-top:14px"><button id="ovmap">🗺️ Back to the map</button> ${nxt >= 0 && !review ? '<button id="ovnext" class="fun">Next adventure ▶</button>' : ''} ${review ? '<button class="ghost" id="ovretry">Practise again</button>' : ''}</p>`);
     $('#ovmap').onclick = () => { hideOv(); home(); }; const n = $('#ovnext'); if (n) n.onclick = () => { hideOv(); openModule(nxt); };
     const rt = $('#ovretry'); if (rt) rt.onclick = () => { hideOv(); if (confirm('Practise this mission again? Your first score stays saved.')) { mst.q = {}; mst.done = false; save(true); renderModule(false); } else home(); };
@@ -367,7 +377,7 @@
       const st = document.createElement('style'); st.textContent = '.kpad{display:grid;grid-template-columns:repeat(4,52px);gap:6px;margin:4px 0}.kpad button{font:800 22px "Baloo 2",system-ui,sans-serif;height:44px;padding:0;border-radius:12px;border:2px solid #cfc6ff;background:#fff;color:#2b2550;touch-action:manipulation;-webkit-user-select:none;user-select:none}.kpad button:active{background:#e0daff}.kpad .w4{grid-column:span 4;font-size:17px}.ans.hasKp{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}.ans.hasKp .kpwrap{flex:0 0 auto}'; document.head.appendChild(st);
       const d = document.createElement('div'); d.className = 'kpad';
       const keys = ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '-', '0', ',', ':'];
-      d.innerHTML = keys.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('') + '<button type="button" data-k=" " class="w4">space</button>';
+      d.innerHTML = keys.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('') + ['x', 'y', 'a', 'b', 'n', 'm', '^', '+'].map(k => `<button type="button" class="ax" data-k="${k}">${k}</button>`).join('') + '<button type="button" data-k=" " class="w4">space</button>';
       d.addEventListener('pointerdown', e => e.preventDefault()); d.addEventListener('mousedown', e => e.preventDefault());
       d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) KP.press(b.dataset.k); });
       KP.el = d;
@@ -375,7 +385,7 @@
       document.addEventListener('focusin', e => { const i = e.target; if (i.matches && i.matches('.ans input') && !i.readOnly) KP.to(i); });
     },
     to(i) { // move the pad next to this input
-      if (!KP.el || !i) return; KP.inp = i; const box = i.closest('.ans'); if (!box) return;
+      if (!KP.el || !i) return; KP.inp = i; KP.el.classList.toggle('alg', i.dataset.alg === '1'); const box = i.closest('.ans'); if (!box) return;
       if (KP.el.parentNode && KP.el.parentNode.parentNode && KP.el.parentNode.parentNode !== box) KP.el.parentNode.parentNode.classList.remove('hasKp');
       let w = box.querySelector('.kpwrap'); if (!w) { w = document.createElement('div'); w.className = 'kpwrap'; box.appendChild(w); }
       if (KP.el.parentNode !== w) w.appendChild(KP.el); box.classList.add('hasKp'); KP.el.style.display = 'grid';

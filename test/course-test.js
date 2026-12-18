@@ -1,4 +1,4 @@
-require('../js/engine.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/curriculum.js');
+require('../js/engine.js'); require('../js/anim.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/gens3.js'); require('../js/curriculum.js');
 const M = globalThis.MQ; let total = 0, bad = 0, dup = 0;
 for (let i = 0; i < M.Course.count; i++) {
   const m = M.Course.buildModule(i); const seen = new Set();

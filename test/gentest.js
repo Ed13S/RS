@@ -1,4 +1,4 @@
-require('../js/engine.js'); require('../js/gens1.js'); require('../js/gens2.js');
+require('../js/engine.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/gens3.js');
 const M = globalThis.MQ; const errs = {}; let n = 0;
 const bad = (k, L, s, m) => { const key = k + '|' + m; if (!errs[key]) errs[key] = { c: 0, ex: `L${L} seed${s}` }; errs[key].c++; };
 for (const k of Object.keys(M.G)) {

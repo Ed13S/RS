@@ -84,5 +84,13 @@
     ['I am a number. Double me and I am still 0. What number am I?', 'Zero!'],
     ['What do you get if you multiply all the digits from 0 to 9 together?', 'Zero – anything times 0 is 0!']
   ];
-  g.MQ.Fun = { joke: i => JOKES[i % JOKES.length], riddle: i => RIDDLES[(i * 3 + 1) % RIDDLES.length] };
+  g.MQ.Fun = {
+    joke: i => JOKES[i % JOKES.length], riddle: i => RIDDLES[(i * 3 + 1) % RIDDLES.length],
+    // students: ONE item per day (home) and ONE per module, chosen by date / module so it never changes on refresh
+    day() { const n = new Date(); return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); },
+    daily() { const d = g.MQ.Fun.day(); return d % 2 ? { kind: 'riddle', it: g.MQ.Fun.riddle(d) } : { kind: 'joke', it: g.MQ.Fun.joke(d) }; },
+    forModule(mi) { return mi % 2 ? { kind: 'riddle', it: g.MQ.Fun.riddle(mi) } : { kind: 'joke', it: g.MQ.Fun.joke(mi + 7) }; },
+    // admin only: endless random jokes and riddles
+    random(kind) { const a = kind === 'riddle' ? RIDDLES : JOKES; return { kind, it: a[Math.floor(Math.random() * a.length)] }; }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
