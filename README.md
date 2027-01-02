@@ -44,6 +44,7 @@ Everything below runs in your browser with nothing to install. My main site is <
 | [Part Doctor](https://ed13s.github.io/doc/) | Check and repair Fritzing parts |
 | [Enclosure Generator](https://ed13s.github.io/Enclosure-Generator/) | AI-made 3D-printable cases |
 | [Exam Timer](https://ed13s.github.io/Exam-Timer/) | Reading and writing time countdown |
+| [Part Finder](https://ed13s.github.io/Part-Finder/) | Find and price the parts for your build |
 <!-- more-tools:end -->
 
 ## Licence
