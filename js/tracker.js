@@ -48,6 +48,14 @@
       const url = dbUrl(); if (T.disabled || !url || !T.sid) return Promise.resolve(false);
       return fetch(`${url}/mathquest/work/${encodeURIComponent(T.sid)}/${encodeURIComponent(qid)}.json`, { method: 'PUT', body: JSON.stringify(obj) }).then(r => r.ok).catch(() => false);
     },
+    _l: {}, _lt: 0, _ll: 0,
+    live(patch) {
+      const url = dbUrl(); if (T.disabled || !url || !T.sid) return;
+      Object.assign(T._l, patch || {}); T._l.t = Date.now(); T._l.name = T.name;
+      const go = () => { T._ll = Date.now(); T._lt = 0; fetch(`${url}/mathquest/live/${encodeURIComponent(T.sid)}.json`, { method: 'PUT', body: JSON.stringify(T._l), keepalive: true }).catch(() => { }); };
+      const w = 1200 - (Date.now() - T._ll); if (T._lt) return; if (w <= 0) go(); else T._lt = setTimeout(go, w);
+    },
+    liveOff() { const url = dbUrl(); if (url && T.sid && !T.disabled) fetch(`${url}/mathquest/live/${encodeURIComponent(T.sid)}.json`, { method: 'DELETE', keepalive: true }).catch(() => { }); },
     loadControl() {
       const url = dbUrl(); if (T.disabled || !url || !T.sid) return Promise.resolve(false);
       return fetch(`${url}/mathquest/control/${encodeURIComponent(T.sid)}.json`, { cache: 'no-store' }).then(r => r.ok ? r.json() : false).catch(() => false);
@@ -55,7 +63,7 @@
     ackCmd(k) { const url = dbUrl(); if (url && T.sid) fetch(`${url}/mathquest/control/${encodeURIComponent(T.sid)}/cmds/${encodeURIComponent(k)}.json`, { method: 'DELETE' }).catch(() => { }); },
     ackWipe(sid) { const url = dbUrl(); if (url && sid) fetch(`${url}/mathquest/control/${encodeURIComponent(sid)}/wipe.json`, { method: 'DELETE' }).catch(() => { }); }
   };
-  g.addEventListener && g.addEventListener('pagehide', () => T.flush(true));
+  g.addEventListener && g.addEventListener('pagehide', () => { T.flush(true); T.liveOff(); });
   g.addEventListener && g.addEventListener('online', () => T.flush());
   g.MQ = g.MQ || {}; g.MQ.Tracker = T; g.MQ.LS = LS;
 })(typeof window !== 'undefined' ? window : globalThis);

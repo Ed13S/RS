@@ -72,7 +72,7 @@
     ${studentsCard(ids)}`;
     if (selMod >= 0) h += detail(sel, selMod, stats[selMod]);
     h += leaveTable(sel) + timeline(e);
-    APP.innerHTML = h; bind();
+    APP.innerHTML = h + '<div id="bookbox"></div>'; bind(); bookCard();
   }
   function detail(sid, i, s) {
     const m = buildMod(i), p = s.p, es = s.es, comp = es.filter(x => x.type === 'module_complete').pop();
@@ -174,7 +174,7 @@
   async function viewWork(sid, qid, n) {
     try { const r = await fetch(`${db}/mathquest/work/${encodeURIComponent(sid)}/${encodeURIComponent(qid)}.json`), j = await r.json(); if (!j || !j.img) { alert('No working found.'); return; }
       const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;background:rgba(20,10,50,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:14px'; o.onclick = () => o.remove();
-      o.innerHTML = `<div style="background:#fff;border-radius:18px;padding:14px;max-width:900px;width:100%"><b>Question ${esc(n)} working</b> <span class="small">· saved ${fmtT(j.t)} · click anywhere to close</span><img src="${j.img}" style="width:100%;border:2px solid #ddd;border-radius:10px;margin-top:8px"></div>`; document.body.appendChild(o);
+      o.innerHTML = `<div style="background:#fff;border-radius:18px;padding:14px;max-width:900px;width:100%"><b>Question ${esc(n)} working</b> <span class="small">${j.draft ? '· <b>auto-saved draft</b> ' : ''}· saved ${fmtT(j.t)} · click anywhere to close</span><img src="${j.img}" style="width:100%;border:2px solid #ddd;border-radius:10px;margin-top:8px"></div>`; document.body.appendChild(o);
     } catch (e) { alert('Could not load: ' + e.message); }
   }
   function exportCsv() {
@@ -182,6 +182,31 @@
     const rows = es.map(e => [new Date(e.t).toISOString(), e.type, e.mod || '', e.q || '', (e.given || e.reason || e.kind || e.text || e.qText || '') + (e.awayMs ? ' away ' + dur(e.awayMs) : '')].map(q).join(','));
     const blob = new Blob([cols.join(',') + '\n' + rows.join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mathquest-${sel}.csv`; a.click();
   }
-  async function start() { APP.innerHTML = '<div class="card">Loading…</div>'; await load(); render(); }
+  async function bookCard() {
+    const B = document.getElementById('bookbox'); if (!B || !db || !sel) return;
+    try {
+      const r = await fetch(`${db}/mathquest/book/${encodeURIComponent(sel)}.json`), j = (await r.json()) || {}, ks = Object.keys(j).sort().reverse();
+      B.innerHTML = `<div class="card" style="margin-top:12px"><h3>📖 Daily Book</h3>${ks.length ? ks.slice(0, 30).map(k => { const d = j[k], n = Object.keys(d.ok || {}).length, w = Object.keys(d.wk || {}).map(x => x.split("-").pop()); return `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(k)}</b> · ${n}/10 ${esc(d.mood || '')} ${esc(d.note ? '“' + d.note.slice(0, 120) + '”' : '')} ${w.map(id => { const q = id.split('-').pop(); return `<button class="small ghost" data-bw="book-${esc(k)}-${esc(q)}" data-n="${+q + 1}">✏️ Q${+q + 1}</button>`; }).join(' ')}</div>`; }).join('') : '<p class="small">No Daily Book entries yet.</p>'}</div>`;
+      B.querySelectorAll('[data-bw]').forEach(b => b.onclick = () => viewWork(sel, b.dataset.bw, b.dataset.n));
+    } catch (e) { }
+  }
+  /* ---- live view (Firebase SSE) ---- */
+  let LIVE = {}, es = null, LB = null;
+  function liveStart() {
+    if (!db || es) return;
+    LB = document.createElement('div'); LB.id = 'livebox'; APP.parentNode.insertBefore(LB, APP);
+    const apply = (path, d) => { if (path === '/') LIVE = d || {}; else { const p = path.split('/').filter(Boolean); if (p.length === 1) { if (d == null) delete LIVE[p[0]]; else LIVE[p[0]] = d; } else { const o = LIVE[p[0]] = LIVE[p[0]] || {}; let c = o; for (let i = 1; i < p.length - 1; i++) c = c[p[i]] = c[p[i]] || {}; if (d == null) delete c[p[p.length - 1]]; else c[p[p.length - 1]] = d; } } drawLive(); };
+    es = new EventSource(`${db}/mathquest/live.json`);
+    es.addEventListener('put', e => { try { const j = JSON.parse(e.data); apply(j.path, j.data); } catch (x) { } });
+    es.addEventListener('patch', e => { try { const j = JSON.parse(e.data); Object.keys(j.data || {}).forEach(k => apply((j.path === '/' ? '' : j.path) + '/' + k, j.data[k])); } catch (x) { } });
+    setInterval(drawLive, 15000);
+  }
+  function drawLive() {
+    if (!LB) return; const now = Date.now(), ids = Object.keys(LIVE).filter(k => LIVE[k] && now - LIVE[k].t < 120000);
+    const card = k => { const v = LIVE[k], ago = Math.round((now - v.t) / 1000); return `<div style="border:2px solid #cfc6ff;border-radius:14px;padding:10px;background:#fff;min-width:250px;flex:1 1 280px;max-width:420px"><div style="display:flex;justify-content:space-between"><b>🟢 ${esc(v.name || k)}</b><span class="small">${ago < 5 ? 'now' : ago + 's ago'}</span></div><div class="small">${v.mt ? 'Module ' + esc(v.mod) + ' · ' + esc(v.mt) + ' · ' : ''}Q${esc(v.q || '?')}</div><div style="margin:6px 0;font-size:14px">${esc(v.qText || '')}</div><div style="background:#f3f0ff;border-radius:8px;padding:6px 8px;font-family:monospace;min-height:1.5em">✍️ ${esc(v.typed || '')}</div>${v.padOpen ? `<div class="small" style="margin-top:6px">✏️ Working pad open</div>${v.pad ? `<img src="${v.pad}" style="width:100%;border:2px solid #ddd;border-radius:8px">` : ''}` : ''}<button class="small ghost" data-lw="${esc(k)}" style="margin-top:6px">View saved working</button></div>`; };
+    LB.innerHTML = `<div class="card" style="margin:0 auto 12px;max-width:1100px"><b>📡 Live now</b> <span class="small">· ${ids.length} active${ids.length ? '' : ' — nobody working right now'}</span><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">${ids.map(card).join('')}</div></div>`;
+    LB.querySelectorAll('[data-lw]').forEach(b => b.onclick = () => { sel = b.dataset.lw; selMod = -1; load().then(render); window.scrollTo(0, 0); });
+  }
+  async function start() { liveStart(); APP.innerHTML = '<div class="card">Loading…</div>'; await load(); render(); }
   gate();
 })();

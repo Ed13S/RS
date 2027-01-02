@@ -15,6 +15,12 @@ A maths catch-up course for students: 30 core missions plus a 12-mission Level U
 ## Level Up Zone
 Below the 30 core weeks on the map is the **Level Up Zone**, with extra missions on algebra, graphs, brackets, Venn diagrams, rounding and speed. It opens after Week 30.
 
+## Daily Book
+A separate **📖 Daily Book** (button on the home screen) gives every student 10 brand-new questions each day, from Year 3 up to the end of Year 8, with a working-out pad, animated explanations, a streak counter and a diary to jot down how the day went. Questions never repeat the missions.
+
+## Live view for guardians
+The guardian page shows a **📡 Live now** panel: who is working, which question they are on, what they are typing and their working-out pad as they draw. Working is auto-saved so it can be looked at afterwards too.
+
 ## What you will practise
 Number, fractions, decimals and percentages, BODMAS (order of operations), missing numbers, rounding and estimating, algebra rules and conventions, substitution, expanding brackets, straight-line graphs and intercepts, Venn diagrams and chance, speed, geometry, measurement, data and more, from Year 2 right up to Year 9.
 

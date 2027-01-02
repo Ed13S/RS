@@ -120,7 +120,7 @@
     const fd = M.Fun.daily();
     let h = `<div class="top"><div class="brand"><div class="logo">🦉</div><div><h1>MathQuest</h1><p>${esc(st.name)}'s adventure map</p></div></div>${searchHTML()}</div>
     <div class="card hero"><div class="pip">🦉</div><div><div class="bubble">${doneN === 0 ? `Welcome, <b>${esc(st.name)}</b>! Pick your first mission and let's uncover a secret picture!` : doneN >= NMOD ? '🏆 You finished EVERY mission! You are a maths legend!' : `Great work, <b>${esc(st.name)}</b>! You've found <b>${doneN}</b> of ${NMOD} secret pictures.`}</div>
-    <div class="stats" style="margin-top:10px"><span class="chip">⭐ ${starsT} stars</span><span class="chip">🖼️ ${doneN}/${NMOD} pictures</span>${next >= 0 && unlocked(next) ? `<button class="fun" data-open="${next}">▶ ${st.mods[next] && resolved(st.mods[next]) ? 'Continue' : 'Start'} ${label(next)}</button>` : ''}</div>
+    <div class="stats" style="margin-top:10px"><a href="book.html"><button class="small">📖 Daily Book</button></a><span class="chip">⭐ ${starsT} stars</span><span class="chip">🖼️ ${doneN}/${NMOD} pictures</span>${next >= 0 && unlocked(next) ? `<button class="fun" data-open="${next}">▶ ${st.mods[next] && resolved(st.mods[next]) ? 'Continue' : 'Start'} ${label(next)}</button>` : ''}</div>
     <div style="margin-top:12px">${funCard(fd, 'home')}</div></div></div>
     ${adminMode ? '<div class="card" style="background:#fff9e6;border-color:#ffe29a"><b>👑 Admin mode</b> – everything is unlocked and nothing you do here is tracked or alerted. <button class="small" id="adash">Open dashboard</button> <button class="small ghost" id="alogout">Log out of admin</button></div>' : ''}
     <div class="grid">`;
@@ -230,11 +230,11 @@
       else if (e.target.closest('.show')) showMe(q);
     });
     let liveT = 0;
-    main.addEventListener('input', e => { if (e.target.tagName !== 'INPUT') return; const q = qOf(e.target); if (!q) return; e.target.classList.remove('bad'); clearTimeout(liveT); const v = e.target.value; liveT = setTimeout(() => { if (v.trim() && M.check(q, v) && !(mst.q[q.id] || {}).ok) submit(q, v, true); }, 800); });
+    main.addEventListener('input', e => { if (e.target.tagName !== 'INPUT') return; const q = qOf(e.target); if (!q) return; e.target.classList.remove('bad'); T.live({ qid: q.id, q: q.n + 1, qText: qtext(q), typed: e.target.value.slice(0, 60) }); clearTimeout(liveT); const v = e.target.value; liveT = setTimeout(() => { if (v.trim() && M.check(q, v) && !(mst.q[q.id] || {}).ok) submit(q, v, true); }, 800); });
   }
   function setCur(n) {
     const now = Date.now(); if (curSince && mod && mod.questions[curN]) { const s = qSt(mod.questions[curN]); if (!(s.ok || s.rev) && !Guard.away && !Guard.paused) s.ms = (s.ms || 0) + Math.min(now - curSince, 120000); }
-    curN = n; curSince = now; $$('.q.active').forEach(x => x.classList.remove('active')); const el = $('#q' + n); if (el) el.classList.add('active');
+    curN = n; curSince = now; if (mod && mod.questions[n]) { const lq = mod.questions[n]; const same = T._l.qid === lq.id; T.live(Object.assign({ mod: mi + 1, mt: mod.title || '', q: n + 1, qid: lq.id, qText: qtext(lq) }, same ? {} : { typed: '', pad: '', padOpen: false })); } $$('.q.active').forEach(x => x.classList.remove('active')); const el = $('#q' + n); if (el) el.classList.add('active');
   }
   const qSt = q => mst.q[q.id] || (mst.q[q.id] = { att: 0, wrong: [], clues: 0 });
   const qtext = q => M.strip(q.prompt).slice(0, 180);
@@ -293,19 +293,25 @@
     const redraw = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.strokeStyle = '#eef0ff'; ctx.lineWidth = 2; for (let y = 60; y < cv.height; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); } if (base) ctx.drawImage(base, 0, 0, cv.width, cv.height); strokes.forEach(drawS); };
     const drawS = s => { ctx.strokeStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); s.p.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); if (s.p.length === 1) ctx.lineTo(s.p[0][0] + .1, s.p[0][1]); ctx.stroke(); };
     const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    const snapS = (w, h, qu) => { const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cv, 0, 0, w, h); return o.toDataURL('image/jpeg', qu); };
+    let dT = 0, lv = 0; const liveSnap = () => T.live({ qid: q.id, q: q.n + 1, qText: qtext(q), padOpen: true, pad: snapS(480, 240, .5) });
+    const draft = () => { if (!strokes.length) return; WORK[q.id] = snapS(1000, 500, .6); T.saveWork(q.id, { t: Date.now(), mod: mi + 1, q: q.n + 1, img: WORK[q.id], draft: 1 }); };
+    const tick = () => { if (!lv) lv = setTimeout(() => { lv = 0; liveSnap(); }, 1300); clearTimeout(dT); dT = setTimeout(draft, 5000); };
+    const closePad = () => { clearTimeout(dT); clearTimeout(lv); draft(); T.live({ padOpen: false }); };
+    T.live({ qid: q.id, q: q.n + 1, padOpen: true });
     if (prev) { base = new Image(); base.onload = redraw; base.src = prev; } redraw();
     cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } cur = { c: erase ? '#fff' : color, w: erase ? 36 : 5, p: [pos(e)] }; strokes.push(cur); drawS(cur); });
-    cv.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault(); cur.p.push(pos(e)); const n = cur.p.length; ctx.strokeStyle = cur.c; ctx.lineWidth = cur.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cur.p[n - 2][0], cur.p[n - 2][1]); ctx.lineTo(cur.p[n - 1][0], cur.p[n - 1][1]); ctx.stroke(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { cur = null; }));
+    cv.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault(); cur.p.push(pos(e)); const n = cur.p.length; ctx.strokeStyle = cur.c; ctx.lineWidth = cur.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cur.p[n - 2][0], cur.p[n - 2][1]); ctx.lineTo(cur.p[n - 1][0], cur.p[n - 1][1]); ctx.stroke(); tick(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { if (cur) tick(); cur = null; }));
     $$('.sw', OV).forEach(b => b.onclick = () => { color = b.dataset.c; erase = false; $$('.sw', OV).forEach(x => x.classList.toggle('on', x === b)); $('#pe').classList.add('ghost'); });
     $('#pe').onclick = () => { erase = !erase; $('#pe').classList.toggle('ghost', !erase); };
-    $('#pu').onclick = () => { strokes.pop(); redraw(); };
-    $('#pc').onclick = () => { strokes = []; base = null; redraw(); };
-    $('#px').onclick = () => { OV.innerHTML = ''; };
+    $('#pu').onclick = () => { strokes.pop(); redraw(); tick(); };
+    $('#pc').onclick = () => { strokes = []; base = null; redraw(); tick(); };
+    $('#px').onclick = () => { closePad(); OV.innerHTML = ''; };
     $('#ps').onclick = async () => {
       if (!strokes.length && !prev) { OV.innerHTML = ''; return; }
       const o = document.createElement('canvas'); o.width = 1000; o.height = 500; o.getContext('2d').drawImage(cv, 0, 0, 1000, 500); const url = o.toDataURL('image/jpeg', .6);
-      WORK[q.id] = url; LS.set(key, url); const s = qSt(q); s.wk = 1; save(); if (btn) btn.textContent = '✏️ Working out ✓';
+      clearTimeout(dT); clearTimeout(lv); T.live({ padOpen: false }); WORK[q.id] = url; LS.set(key, url); const s = qSt(q); s.wk = 1; save(); if (btn) btn.textContent = '✏️ Working out ✓';
       T.log('work', { mod: mi + 1, q: q.n + 1, qid: q.id, qText: qtext(q) }); OV.innerHTML = ''; const ok = await T.saveWork(q.id, { t: Date.now(), mod: mi + 1, q: q.n + 1, img: url }); toast(ok || !CFG.FIREBASE_DB_URL || T.disabled ? 'Working saved ✏️' : 'Saved on this device (could not send yet)');
     };
   }
